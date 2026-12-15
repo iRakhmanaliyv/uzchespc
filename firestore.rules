@@ -1,0 +1,183 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Default-Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidUserAccount(data) {
+      return data.keys().hasAll(['uid', 'email', 'fullName', 'username', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'fullName', 'username', 'completedCourseSteps', 'solvedPuzzleIds', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == request.auth.uid && data.uid.size() <= 128
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.username is string && data.username.size() >= 3 && data.username.size() <= 32 && data.username.matches('^[a-zA-Z0-9_]+$')
+        && (!('completedCourseSteps' in data) || (data.completedCourseSteps is list && data.completedCourseSteps.size() <= 50 && (data.completedCourseSteps.size() == 0 || (data.completedCourseSteps[0] is string && data.completedCourseSteps[0].size() <= 80))))
+        && (!('solvedPuzzleIds' in data) || (data.solvedPuzzleIds is list && data.solvedPuzzleIds.size() <= 200 && (data.solvedPuzzleIds.size() == 0 || (data.solvedPuzzleIds[0] is string && data.solvedPuzzleIds[0].size() <= 40))))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicProfile(data) {
+      return data.keys().hasAll(['uid', 'username', 'displayName', 'elo', 'puzzleRating', 'puzzlesSolved', 'gamesPlayed', 'gamesWon', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'username', 'displayName', 'elo', 'puzzleRating', 'puzzlesSolved', 'gamesPlayed', 'gamesWon', 'avatarColor', 'updatedAt'])
+        && data.uid is string && data.uid == request.auth.uid && data.uid.size() <= 128
+        && data.username is string && data.username.size() >= 3 && data.username.size() <= 32 && data.username.matches('^[a-zA-Z0-9_]+$')
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 100
+        && data.elo is int && data.elo >= 100 && data.elo <= 4000
+        && data.puzzleRating is int && data.puzzleRating >= 100 && data.puzzleRating <= 4000
+        && data.puzzlesSolved is int && data.puzzlesSolved >= 0 && data.puzzlesSolved <= 100000
+        && data.gamesPlayed is int && data.gamesPlayed >= 0 && data.gamesPlayed <= 100000
+        && data.gamesWon is int && data.gamesWon >= 0 && data.gamesWon <= 100000
+        && (!('avatarColor' in data) || (data.avatarColor is string && data.avatarColor.size() <= 20))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChessGame(data) {
+      return data.keys().hasAll(['gameId', 'ownerUid', 'participantUids', 'whiteName', 'blackName', 'mode', 'timeControl', 'fen', 'status', 'winner', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['gameId', 'ownerUid', 'participantUids', 'whiteName', 'blackName', 'whiteElo', 'blackElo', 'mode', 'timeControl', 'fen', 'pgn', 'status', 'winner', 'resultReason', 'createdAt', 'updatedAt'])
+        && isValidId(data.gameId)
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.participantUids is list && data.participantUids.size() >= 1 && data.participantUids.size() <= 2
+        && data.participantUids[0] is string && data.participantUids[0].size() <= 128
+        && data.whiteName is string && data.whiteName.size() >= 1 && data.whiteName.size() <= 100
+        && data.blackName is string && data.blackName.size() >= 1 && data.blackName.size() <= 100
+        && (!('whiteElo' in data) || (data.whiteElo is int && data.whiteElo >= 100 && data.whiteElo <= 4000))
+        && (!('blackElo' in data) || (data.blackElo is int && data.blackElo >= 100 && data.blackElo <= 4000))
+        && data.mode in ['online', 'bot', 'local']
+        && data.timeControl is string && data.timeControl.size() >= 1 && data.timeControl.size() <= 20
+        && data.fen is string && data.fen.size() >= 10 && data.fen.size() <= 200
+        && (!('pgn' in data) || (data.pgn is string && data.pgn.size() <= 10000))
+        && data.status in ['active', 'finished', 'aborted']
+        && data.winner in ['w', 'b', 'draw', 'none']
+        && (!('resultReason' in data) || (data.resultReason is string && data.resultReason.size() <= 120))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGameMove(data) {
+      return data.keys().hasAll(['ply', 'san', 'from', 'to', 'fen', 'playedByUid', 'createdAt'])
+        && data.keys().hasOnly(['ply', 'san', 'from', 'to', 'fen', 'playedByUid', 'createdAt'])
+        && data.ply is int && data.ply >= 1 && data.ply <= 1000
+        && data.san is string && data.san.size() >= 1 && data.san.size() <= 16
+        && data.from is string && data.from.size() == 2
+        && data.to is string && data.to.size() == 2
+        && data.fen is string && data.fen.size() >= 10 && data.fen.size() <= 200
+        && data.playedByUid is string && data.playedByUid == request.auth.uid && data.playedByUid.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMentorBooking(data) {
+      return data.keys().hasAll(['uid', 'mentorId', 'mentorName', 'date', 'timeSlot', 'studentName', 'phone', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'mentorId', 'mentorName', 'date', 'timeSlot', 'studentName', 'phone', 'createdAt'])
+        && data.uid is string && data.uid == request.auth.uid && data.uid.size() <= 128
+        && isValidId(data.mentorId)
+        && data.mentorName is string && data.mentorName.size() >= 2 && data.mentorName.size() <= 100
+        && data.date is string && data.date.size() >= 8 && data.date.size() <= 20
+        && data.timeSlot is string && data.timeSlot.size() >= 3 && data.timeSlot.size() <= 16
+        && data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 100
+        && data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 30
+        && data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) && isOwner(userId)
+        && isValidUserAccount(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isOwner(userId)
+        && isValidUserAccount(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'username', 'completedCourseSteps', 'solvedPuzzleIds', 'updatedAt'])
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /publicProfiles/{userId} {
+      allow get: if isValidId(userId) && isSignedIn();
+      allow list: if isSignedIn() && resource.data.elo >= 100;
+      allow create: if isValidId(userId) && isOwner(userId)
+        && isValidPublicProfile(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isOwner(userId)
+        && isValidPublicProfile(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'username', 'elo', 'puzzleRating', 'puzzlesSolved', 'gamesPlayed', 'gamesWon', 'avatarColor', 'updatedAt'])
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /games/{gameId} {
+      allow get: if isValidId(gameId) && isSignedIn() && request.auth.uid in existing().participantUids;
+      allow list: if isSignedIn() && request.auth.uid in resource.data.participantUids;
+      allow create: if isValidId(gameId) && isSignedIn()
+        && isValidChessGame(incoming())
+        && incoming().gameId == gameId
+        && incoming().ownerUid == request.auth.uid
+        && request.auth.uid in incoming().participantUids
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(gameId) && isSignedIn()
+        && isValidChessGame(incoming())
+        && request.auth.uid in existing().participantUids
+        && existing().status == 'active'
+        && incoming().diff(existing()).affectedKeys().hasOnly(['fen', 'pgn', 'status', 'winner', 'resultReason', 'participantUids', 'blackName', 'blackElo', 'updatedAt'])
+        && incoming().gameId == existing().gameId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+
+      match /moves/{moveId} {
+        allow get: if isValidId(gameId) && isValidId(moveId) && isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/games/$(gameId)).data.participantUids;
+        allow list: if isValidId(gameId) && isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/games/$(gameId)).data.participantUids;
+        allow create: if isValidId(gameId) && isValidId(moveId) && isSignedIn()
+          && isValidGameMove(incoming())
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/games/$(gameId))
+          && request.auth.uid in get(/databases/$(database)/documents/games/$(gameId)).data.participantUids;
+        allow update, delete: if false;
+      }
+    }
+
+    match /mentorBookings/{bookingId} {
+      allow get: if isValidId(bookingId) && isSignedIn() && existing().uid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isValidId(bookingId) && isSignedIn()
+        && isValidMentorBooking(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(bookingId) && isSignedIn() && existing().uid == request.auth.uid;
+    }
+  }
+}

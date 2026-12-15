@@ -1,0 +1,115 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account details and personal learning progress (PII isolated).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "username": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_]+$" },
+        "completedCourseSteps": { "type": "array" },
+        "solvedPuzzleIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "fullName", "username", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public chess profile and ELO ratings (zero PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "username": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "elo": { "type": "number" },
+        "puzzleRating": { "type": "number" },
+        "puzzlesSolved": { "type": "number" },
+        "gamesPlayed": { "type": "number" },
+        "gamesWon": { "type": "number" },
+        "avatarColor": { "type": "string", "maxLength": 20 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "elo", "puzzleRating", "puzzlesSolved", "gamesPlayed", "gamesWon", "updatedAt"]
+    },
+    "ChessGame": {
+      "title": "ChessGame",
+      "description": "Recorded or live chess game metadata, participants, FEN, and PGN history.",
+      "type": "object",
+      "properties": {
+        "gameId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "participantUids": { "type": "array" },
+        "whiteName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "blackName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "whiteElo": { "type": "number" },
+        "blackElo": { "type": "number" },
+        "mode": { "type": "string", "enum": ["online", "bot", "local"] },
+        "timeControl": { "type": "string", "maxLength": 20 },
+        "fen": { "type": "string", "maxLength": 200 },
+        "pgn": { "type": "string", "maxLength": 10000 },
+        "status": { "type": "string", "enum": ["active", "finished", "aborted"] },
+        "winner": { "type": "string", "enum": ["w", "b", "draw", "none"] },
+        "resultReason": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gameId", "ownerUid", "participantUids", "whiteName", "blackName", "mode", "timeControl", "fen", "status", "winner", "createdAt", "updatedAt"]
+    },
+    "GameMove": {
+      "title": "GameMove",
+      "description": "Individual half-move within a chess game.",
+      "type": "object",
+      "properties": {
+        "ply": { "type": "number" },
+        "san": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "from": { "type": "string", "minLength": 2, "maxLength": 2 },
+        "to": { "type": "string", "minLength": 2, "maxLength": 2 },
+        "fen": { "type": "string", "maxLength": 200 },
+        "playedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ply", "san", "from", "to", "fen", "playedByUid", "createdAt"]
+    },
+    "MentorBooking": {
+      "title": "MentorBooking",
+      "description": "Private 1-on-1 chess lesson booking with an UZChess mentor.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mentorId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mentorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "date": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "timeSlot": { "type": "string", "minLength": 3, "maxLength": 16 },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "mentorId", "mentorName", "date", "timeSlot", "studentName", "phone", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account document isolated by owner UID."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public player profile and ELO ratings (no PII)."
+    },
+    "/games/{gameId}": {
+      "schema": { "$ref": "#/entities/ChessGame" },
+      "description": "Saved and live chess games scoped to participant UIDs."
+    },
+    "/games/{gameId}/moves/{moveId}": {
+      "schema": { "$ref": "#/entities/GameMove" },
+      "description": "Moves subcollection protected by parent game participant check."
+    },
+    "/mentorBookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/MentorBooking" },
+      "description": "Private mentor bookings scoped to booking owner UID."
+    }
+  }
+}

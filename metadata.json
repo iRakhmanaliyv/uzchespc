@@ -1,0 +1,6 @@
+{
+  "name": "UZChess",
+  "description": "Shaxmatda o'sish uchun yagona milliy platforma! Video darslar, mentorlar, AI botlar, boshqotirmalar, shaxmat soati va kutubxona — PC uchun versiya.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
