@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UzChess deploy - copy qilish</title>
+<style>
+  :root{color-scheme:dark;font-family:Consolas,"Courier New",monospace}
+  body{margin:0;background:#0d1117;color:#e6edf3;padding:28px}
+  h1{font-size:20px;margin:0 0 6px}
+  p{color:#9aa7b4;font-size:13px;margin:0 0 20px}
+  section{background:#161b22;border:1px solid #30363d;border-radius:10px;margin:0 0 18px;overflow:hidden}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#1c2128;border-bottom:1px solid #30363d}
+  header b{font-size:14px}
+  button{background:#238636;color:#fff;border:1px solid #2ea043;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit;font-size:12px}
+  button:hover{background:#2ea043}
+  pre{margin:0;padding:16px;overflow:auto;font-size:12.5px;line-height:1.55;white-space:pre}
+  .note{background:#2a200f;border:1px solid #9e6a03;color:#e3b341;padding:12px 16px;border-radius:8px;font-size:12px;margin-bottom:20px}
+</style>
+</head>
+<body>
+<h1>UzChess - Shaxmat akademiya</h1>
+<p>Paket: <b>uz.uzchess.akademiya</b> · Har bir blokni copy qilib, kerakli PC’da ishga tushiring.</p>
+
+<div class="note"><b>Toza PC</b> uchun 5-blokni ishlating. Uning yoniga <b>BlueStacksInstaller.exe</b> va <b>UzChess</b> papkasini qo‘ying yoki <b>\\MAINPC\Deploy</b> dan oladi. Faqat .ps1 yuborish kifoya qilmaydi — installer va APK fayllari ham kerak.</div>
+
+<section>
+<header><b>1. MANBA PC - APK va OBB chiqarish</b><button data-copy="#s1">Copy</button></header>
+<pre id="s1">$adb = "C:\Program Files\BlueStacks_nxt\HD-Adb.exe"
+$pkg = "uz.uzchess.akademiya"
+$out = "C:\Deploy\UzChess"
+New-Item -ItemType Directory -Force -Path "$out\apk","$out\obb" | Out-Null
+
+&amp; $adb start-server
+$i = 0
+foreach ($l in (&amp; $adb shell pm path $pkg)) {
+    $p = ($l -replace '^package:','').Trim()
+    if (-not $p) { continue }
+    $i++
+    &amp; $adb pull $p "$out\apk\split_$i.apk"
+}
+
+foreach ($o in (&amp; $adb shell ls "/sdcard/Android/obb/$pkg" 2&gt;$null)) {
+    $n = $o.Trim()
+    if ($n) { &amp; $adb pull "/sdcard/Android/obb/$pkg/$n" "$out\obb\$n" }
+}
+Get-ChildItem $out -Recurse -File | Select-Object FullName,Length</pre>
+</section>
+
+<section>
+<header><b>2. HAR BIR PC (shu PC ham) - install-uzchess.ps1</b><button data-copy="#s2">Copy</button></header>
+<pre id="s2">$local  = "C:\Deploy\UzChess"
+$share  = "\\MAINPC\Deploy\UzChess"
+$apkRoot = if (Test-Path "$local\apk\*.apk") { $local } else { $share }
+$installer = if (Test-Path "C:\Deploy\BlueStacksInstaller.exe") { "C:\Deploy\BlueStacksInstaller.exe" } else { "\\MAINPC\Deploy\BlueStacksInstaller.exe" }
+
+$bs = @("C:\Program Files\BlueStacks_nxt","C:\Program Files (x86)\BlueStacks_nxt","C:\Program Files\BlueStacks") |
+      Where-Object { Test-Path "$_\HD-Adb.exe" } | Select-Object -First 1
+if (-not $bs) { $bs = "C:\Program Files\BlueStacks_nxt" }
+$adb    = "$bs\HD-Adb.exe"
+$player = "$bs\HD-Player.exe"
+$pkg    = "uz.uzchess.akademiya"
+
+$apks = @(Get-ChildItem "$apkRoot\apk\*.apk" -File -ErrorAction SilentlyContinue)
+if (-not $apks) { throw "APK topilmadi: $apkRoot\apk  (1-blokni bajaring yoki MAINPC nomini to'g'rilang)" }
+Write-Host "APK manbasi: $apkRoot  |  $($apks.Count) ta fayl"
+
+if (-not (Test-Path $adb)) {
+    if (-not (Test-Path $installer)) { throw "BlueStacks installer topilmadi: $installer" }
+    Start-Process $installer -ArgumentList "-s" -Wait
+    while (-not (Test-Path $adb)) { Start-Sleep 10 }
+}
+
+if (-not (Get-Process -Name HD-Player -ErrorAction SilentlyContinue)) {
+    Start-Process $player -ArgumentList "--instance","Pie64"
+    Start-Sleep 40
+}
+
+&amp; $adb start-server | Out-Null
+for ($i = 0; $i -lt 30; $i++) {
+    if ((&amp; $adb devices) -match "`tdevice") { break }
+    Start-Sleep 5
+}
+
+&amp; $adb install-multiple -r @($apks.FullName)
+
+&amp; $adb shell mkdir -p "/sdcard/Android/obb/$pkg" | Out-Null
+Get-ChildItem "$apkRoot\obb\*" -File -ErrorAction SilentlyContinue | ForEach-Object {
+    &amp; $adb push $_.FullName "/sdcard/Android/obb/$pkg/"
+}
+&amp; $adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1</pre>
+</section>
+
+<section>
+<header><b>3. Ishga tushirish - bitta PC</b><button data-copy="#s3">Copy</button></header>
+<pre id="s3">Set-ExecutionPolicy Bypass -Scope Process -Force
+\\MAINPC\Deploy\install-uzchess.ps1</pre>
+</section>
+
+<section>
+<header><b>4. Hamma 10 PC ga yuborish</b><button data-copy="#s4">Copy</button></header>
+<pre id="s4">"PC1","PC2","PC3","PC4","PC5","PC6","PC7","PC8","PC9","PC10" | ForEach-Object {
+    Invoke-Command -ComputerName $_ -ScriptBlock {
+        PowerShell -ExecutionPolicy Bypass -File "\\MAINPC\Deploy\install-uzchess.ps1"
+    }
+}</pre>
+</section>
+
+<section>
+<header><b>5. TOZA PC - hammasini o‘zi o‘rnatadi</b><button data-copy="#s5">Copy</button></header>
+<pre id="s5">$ErrorActionPreference = "Stop"
+$Src = $PSScriptRoot
+if (-not $Src -or -not (Test-Path "$Src\UzChess\apk\*.apk")) { $Src = "\\MAINPC\Deploy" }
+if (-not (Test-Path "$Src\UzChess\apk\*.apk")) { throw "Manba topilmadi: $Src\UzChess\apk  (BlueStacksInstaller.exe va UzChess papkasini yuboring)" }
+
+$local = "C:\Deploy"
+$apkRoot = "$local\UzChess"
+New-Item -ItemType Directory -Force -Path "$apkRoot\apk","$apkRoot\obb" | Out-Null
+Copy-Item "$Src\UzChess\apk\*.apk" "$apkRoot\apk\" -Force
+if (Test-Path "$Src\UzChess\obb\*") { Copy-Item "$Src\UzChess\obb\*" "$apkRoot\obb\" -Force }
+$installerLocal = "$local\BlueStacksInstaller.exe"
+if (Test-Path "$Src\BlueStacksInstaller.exe") { Copy-Item "$Src\BlueStacksInstaller.exe" $installerLocal -Force }
+
+function Find-Bs {
+  @("C:\Program Files\BlueStacks_nxt","C:\Program Files (x86)\BlueStacks_nxt","C:\Program Files\BlueStacks") |
+    Where-Object { Test-Path "$_\HD-Adb.exe" } | Select-Object -First 1
+}
+$bs = Find-Bs
+if (-not $bs) {
+  if (-not (Test-Path $installerLocal)) { throw "BlueStacksInstaller.exe topilmadi: $Src" }
+  Write-Host "BlueStacks o'rnatilmoqda..."
+  Start-Process $installerLocal -ArgumentList "-s" -Wait
+  $bs = Find-Bs
+}
+if (-not $bs) { throw "BlueStacks o'rnatilmadi. Installer jim rejimni qo'llab-quvvatlamasa, qo'lda o'rnating." }
+$adb = "$bs\HD-Adb.exe"
+$player = "$bs\HD-Player.exe"
+$pkg = "uz.uzchess.akademiya"
+
+if (-not (Get-Process -Name HD-Player -ErrorAction SilentlyContinue)) {
+  Start-Process $player -ArgumentList "--instance","Pie64"
+  Start-Sleep 40
+}
+&amp; $adb start-server | Out-Null
+for ($i = 0; $i -lt 30; $i++) {
+  if ((&amp; $adb devices) -match "`tdevice") { break }
+  Start-Sleep 5
+}
+$apks = @(Get-ChildItem "$apkRoot\apk\*.apk" -File)
+&amp; $adb install-multiple -r @($apks.FullName)
+&amp; $adb shell mkdir -p "/sdcard/Android/obb/$pkg" | Out-Null
+Get-ChildItem "$apkRoot\obb\*" -File -ErrorAction SilentlyContinue | ForEach-Object {
+  &amp; $adb push $_.FullName "/sdcard/Android/obb/$pkg/"
+}
+&amp; $adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1
+Write-Host "TAYYOR: BlueStacks + UzChess o'rnatildi"</pre>
+</section>
+
+<script>
+document.querySelectorAll("[data-copy]").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    var text = document.querySelector(btn.getAttribute("data-copy")).textContent;
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "Kopiya qilindi";
+      setTimeout(function () { btn.textContent = old; }, 1400);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      done();
+    }
+  });
+});
+</script>
+</body>
+</html>
