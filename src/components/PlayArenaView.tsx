@@ -9,11 +9,14 @@ import {
   Globe,
   Handshake,
   Loader2,
+  PlusCircle,
   RotateCcw,
   Search,
   Share2,
   SkipBack,
   Users,
+  Volume2,
+  VolumeX,
   Wifi,
   WifiOff,
 } from 'lucide-react';
@@ -35,6 +38,8 @@ interface PlayArenaViewProps {
   onClearInitialRoomCode?: () => void;
   requestedMode?: 'bot' | 'online' | 'local' | null;
   onClearRequestedMode?: () => void;
+  muted: boolean;
+  onToggleMute: () => void;
   onBotGameResult: (
     won: boolean,
     isDraw: boolean,
@@ -85,6 +90,8 @@ export const PlayArenaView: React.FC<PlayArenaViewProps> = ({
   onClearInitialRoomCode,
   requestedMode,
   onClearRequestedMode,
+  muted,
+  onToggleMute,
   onBotGameResult,
   onOnlineGameFinished,
   onOpenBots,
@@ -110,7 +117,6 @@ export const PlayArenaView: React.FC<PlayArenaViewProps> = ({
   const [blackTime, setBlackTime] = useState<number>(timeControl.baseSeconds);
   const [gameOverText, setGameOverText] = useState<string | null>(null);
   const [isBotThinking, setIsBotThinking] = useState<boolean>(false);
-  const [copiedInvite, setCopiedInvite] = useState<boolean>(false);
   const [drawOffered, setDrawOffered] = useState<boolean>(false);
 
   // Online WebSocket State
@@ -599,15 +605,26 @@ export const PlayArenaView: React.FC<PlayArenaViewProps> = ({
   const handleUndo = () => {
     if (mode === 'online' || gameOverText || isBotThinking) return;
     const c = chessRef.current;
+    if (c.history().length === 0) return;
+
     if (mode === 'bot') {
-      c.undo();
-      c.undo();
+      if (c.turn() === playerColorPref && c.history().length >= 2) {
+        c.undo();
+        c.undo();
+      } else if (c.turn() !== playerColorPref) {
+        c.undo();
+      } else {
+        return;
+      }
     } else {
       c.undo();
     }
+
+    const prevVerbose = c.history({ verbose: true }).at(-1);
     setFen(c.fen());
     setHistory(c.history());
-    setLastMove(null);
+    setLastMove(prevVerbose ? { from: prevVerbose.from, to: prevVerbose.to } : null);
+    setDrawOffered(false);
   };
 
   const handleResign = () => {
@@ -666,20 +683,6 @@ export const PlayArenaView: React.FC<PlayArenaViewProps> = ({
       sound.gameOver();
       setGameOverText('Tomonlar kelishuviga koʻra durang!');
     }
-  };
-
-  const handleCopyInvite = () => {
-    const targetUrl =
-      mode === 'online' && onlineRoom
-        ? `${window.location.origin}/?room=${onlineRoom.code}`
-        : window.location.href;
-    const shareText =
-      mode === 'online' && onlineRoom
-        ? `UZChess da men bilan onlayn shaxmat o'ynang! Xona kodi: ${onlineRoom.code} — ${targetUrl}`
-        : `UZChess da men bilan shaxmat o'ynang! (${timeControl.label}) — ${targetUrl}`;
-    navigator.clipboard?.writeText(shareText).catch(() => {});
-    setCopiedInvite(true);
-    setTimeout(() => setCopiedInvite(false), 2200);
   };
 
   const handleCopyRoomLink = (code: string) => {
@@ -885,23 +888,14 @@ export const PlayArenaView: React.FC<PlayArenaViewProps> = ({
             type="button"
             onClick={() => setShowEvalBar((v) => !v)}
             title="Baholash chizigʻi"
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all duration-150 cursor-pointer ${
               showEvalBar
                 ? 'border-[#1976E8] text-[#1976E8] bg-blue-50 dark:bg-blue-950/40'
-                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'
             }`}
           >
             <BarChart2 className="w-3.5 h-3.5" />
             <span>Tahlil</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleCopyInvite}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-          >
-            <Share2 className="w-3.5 h-3.5" />
-            <span>{copiedInvite ? 'Havola nusxalandi!' : 'Doʻstga ulashish'}</span>
           </button>
         </div>
       </div>
@@ -977,6 +971,13 @@ export const PlayArenaView: React.FC<PlayArenaViewProps> = ({
                 fen={activeFen}
                 orientation={orientation}
                 interactive={isBoardInteractive}
+                allowedColor={
+                  mode === 'bot'
+                    ? playerColorPref
+                    : mode === 'online'
+                    ? myOnlineColor || undefined
+                    : undefined
+                }
                 onMove={handlePlayerMove}
                 lastMove={activeLastMove}
                 boardTheme={boardTheme}
@@ -1170,7 +1171,7 @@ export const PlayArenaView: React.FC<PlayArenaViewProps> = ({
                     value={joinCodeInput}
                     onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
                     placeholder="Masalan: A7K9P2"
-                    className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono-tabular uppercase"
+                    className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 text-sm font-mono-tabular uppercase focus:outline-none focus:border-[#1976E8]"
                   />
                   <button
                     type="submit"
@@ -1358,7 +1359,56 @@ export const PlayArenaView: React.FC<PlayArenaViewProps> = ({
           </div>
 
           {/* Bottom Match Action Controls */}
-          <div className="grid grid-cols-4 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={() => {
+                if (mode === 'online') {
+                  handleLeaveOnlineRoom();
+                } else {
+                  resetLocalGame(timeControl, mode === 'bot' ? playerColorPref : 'w');
+                }
+              }}
+              className="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-slate-700 dark:text-slate-200 hover:text-[#1976E8] text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap"
+            >
+              <PlusCircle className="w-4 h-4 shrink-0" />
+              <span>Yangi oʻyin</span>
+            </button>
+
+            {mode !== 'online' && (
+              <button
+                type="button"
+                onClick={handleUndo}
+                disabled={
+                  !!gameOverText ||
+                  isBotThinking ||
+                  (mode === 'bot' ? history.length < (playerColorPref === 'w' ? 2 : 1) : history.length === 0)
+                }
+                className="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-40 text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap"
+              >
+                <SkipBack className="w-4 h-4 shrink-0" />
+                <span>Ortga</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setOrientation((o) => (o === 'w' ? 'b' : 'w'))}
+              className="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap"
+            >
+              <RotateCcw className="w-4 h-4 shrink-0" />
+              <span>Aylantirish</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleMute}
+              className="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap"
+            >
+              {muted ? <VolumeX className="w-4 h-4 shrink-0" /> : <Volume2 className="w-4 h-4 shrink-0" />}
+              <span>{muted ? 'Ovozsiz' : 'Ovoz'}</span>
+            </button>
+
             <button
               type="button"
               onClick={handleResign}
@@ -1367,9 +1417,9 @@ export const PlayArenaView: React.FC<PlayArenaViewProps> = ({
                   ? !onlineRoom || onlineRoom.status !== 'active'
                   : !!gameOverText || history.length === 0
               }
-              className="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-950/40 text-slate-700 dark:text-slate-200 hover:text-red-600 disabled:opacity-40 text-[11px] font-semibold transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-950/40 text-slate-700 dark:text-slate-200 hover:text-red-600 disabled:opacity-40 text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap"
             >
-              <Flag className="w-4 h-4" />
+              <Flag className="w-4 h-4 shrink-0" />
               <span>Taslim</span>
             </button>
 
@@ -1381,29 +1431,10 @@ export const PlayArenaView: React.FC<PlayArenaViewProps> = ({
                   ? !onlineRoom || onlineRoom.status !== 'active' || !!onlineRoom.drawOfferFrom
                   : !!gameOverText || history.length < 2
               }
-              className="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-40 text-[11px] font-semibold transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-40 text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap"
             >
-              <Handshake className="w-4 h-4" />
+              <Handshake className="w-4 h-4 shrink-0" />
               <span>Durang</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleUndo}
-              disabled={mode === 'online' || !!gameOverText || history.length === 0}
-              className="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-40 text-[11px] font-semibold transition-colors cursor-pointer"
-            >
-              <SkipBack className="w-4 h-4" />
-              <span>Ortga</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setOrientation((o) => (o === 'w' ? 'b' : 'w'))}
-              className="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-semibold transition-colors cursor-pointer"
-            >
-              <RotateCcw className="w-4 h-4" />
-              <span>Aylantirish</span>
             </button>
           </div>
         </div>

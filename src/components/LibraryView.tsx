@@ -26,7 +26,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ boardTheme }) => {
           <button
             type="button"
             onClick={() => setSelectedBook(null)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-[#146EE6] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-[#1976E8] transition-all cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Kutubxonaga qaytish</span>
@@ -40,9 +40,9 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ boardTheme }) => {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Reader Content */}
-          <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-6">
+          <div className="lg:col-span-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs p-6 sm:p-8 space-y-6">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
-              <p className="text-xs font-semibold text-[#146EE6]">{selectedBook.author}</p>
+              <p className="text-xs font-semibold text-[#1976E8]">{selectedBook.author}</p>
               <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
                 {selectedBook.title}
               </h1>
@@ -83,7 +83,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ boardTheme }) => {
                 onClick={() =>
                   setChapterIdx((c) => Math.min(selectedBook.chapters.length - 1, c + 1))
                 }
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#146EE6] text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1976E8] hover:bg-[#1460C2] text-white text-xs font-semibold disabled:opacity-40 transition-all active:scale-[0.98] cursor-pointer"
               >
                 <span>Keyingi bob</span>
                 <ChevronRight className="w-4 h-4" />
@@ -92,9 +92,9 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ boardTheme }) => {
           </div>
 
           {/* Interactive Chess Diagram Sidebar */}
-          <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <div className="lg:col-span-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs p-6 space-y-4">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-[#146EE6]" />
+              <BookOpen className="w-4 h-4 text-[#1976E8]" />
               <span>Bob pozitsiyasi</span>
             </h3>
             {chapter.fen ? (
@@ -142,7 +142,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ boardTheme }) => {
             onClick={() => openBook(book)}
             className="group text-left flex flex-col cursor-pointer"
           >
-            <div className="aspect-[3/4] w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xs relative group-hover:border-[#146EE6] transition-all">
+            <div className="aspect-[3/4] w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xs relative group-hover:border-[#1976E8] transition-all">
               {book.coverImage ? (
                 <>
                   <img
@@ -174,7 +174,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ boardTheme }) => {
               )}
             </div>
 
-            <h2 className="mt-2.5 text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#146EE6] transition-colors line-clamp-1">
+            <h2 className="mt-2.5 text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1976E8] transition-colors line-clamp-1">
               {book.title}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 truncate">

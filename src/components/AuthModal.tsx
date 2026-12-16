@@ -128,8 +128,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-[2px] p-4">
+      <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
         <div className="bg-[#12243F] px-6 py-5 flex items-center justify-between">
           <BrandLogo variant="light" compact />
           <button
@@ -211,7 +211,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     placeholder="email@uzchess.uz yoki username"
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1976E8] text-sm"
                   />
                 </div>
               </div>
@@ -241,7 +241,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1976E8] text-sm"
                   />
                 </div>
               </div>
@@ -268,7 +268,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Masalan: Jasur Karimov"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1976E8] text-sm"
                 />
               </div>
 
@@ -282,7 +282,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="jasur_chess"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono-tabular"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1976E8] text-sm font-mono-tabular"
                 />
               </div>
 
@@ -296,7 +296,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="jasur@mail.uz"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1976E8] text-sm"
                 />
               </div>
 
@@ -311,7 +311,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Kamida 6 belgi"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1976E8] text-sm"
                   />
                 </div>
                 <div>
@@ -324,7 +324,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Qayta kiriting"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1976E8] text-sm"
                   />
                 </div>
               </div>
@@ -332,7 +332,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 rounded-xl bg-[#1976E8] hover:bg-[#1460C2] text-white text-sm font-bold transition-colors disabled:opacity-60 cursor-pointer"
+                className="w-full py-3 rounded-xl bg-[#1976E8] hover:bg-[#1460C2] text-white text-sm font-bold transition-all active:scale-[0.98] disabled:opacity-60 cursor-pointer"
               >
                 {loading ? 'Yaratilmoqda...' : 'Roʻyxatdan oʻtish'}
               </button>
@@ -365,7 +365,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
                       placeholder="Email manzilingiz"
-                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1976E8] text-sm"
                     />
                   </div>
                   <button

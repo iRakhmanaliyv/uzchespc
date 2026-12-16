@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Chess, PieceSymbol, Square } from 'chess.js';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Chess, Color, PieceSymbol, Square } from 'chess.js';
 import {
   ArrowRight,
   CheckCircle2,
@@ -48,26 +48,49 @@ export const PuzzlesView: React.FC<PuzzlesViewProps> = ({
   const [fen, setFen] = useState<string>(currentPuzzle.fen);
   const [moveStep, setMoveStep] = useState<number>(0);
   const [status, setStatus] = useState<'playing' | 'solved' | 'wrong'>('playing');
+  const [isWaitingReply, setIsWaitingReply] = useState<boolean>(false);
   const [showHint, setShowHint] = useState<boolean>(false);
   const [lastMove, setLastMove] = useState<{ from: string; to: string } | null>(null);
   const [elapsedSec, setElapsedSec] = useState<number>(0);
+  const replyTimerRef = useRef<number | null>(null);
+
+  const puzzleSideToMove: Color = useMemo(() => {
+    try {
+      return new Chess(currentPuzzle.fen).turn();
+    } catch {
+      return 'w';
+    }
+  }, [currentPuzzle.fen]);
+
+  const clearReplyTimer = () => {
+    if (replyTimerRef.current !== null) {
+      window.clearTimeout(replyTimerRef.current);
+      replyTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => clearReplyTimer, []);
 
   const loadPuzzle = (idx: number) => {
+    clearReplyTimer();
     const p = filteredPuzzles[idx % filteredPuzzles.length] || PUZZLES[0];
     setFen(p.fen);
     setMoveStep(0);
     setStatus('playing');
+    setIsWaitingReply(false);
     setShowHint(false);
     setLastMove(null);
     setElapsedSec(0);
   };
 
   useEffect(() => {
+    clearReplyTimer();
     setPuzzleIndex(0);
     const p = filteredPuzzles[0] || PUZZLES[0];
     setFen(p.fen);
     setMoveStep(0);
     setStatus('playing');
+    setIsWaitingReply(false);
     setShowHint(false);
     setLastMove(null);
     setElapsedSec(0);
@@ -83,7 +106,7 @@ export const PuzzlesView: React.FC<PuzzlesViewProps> = ({
   }, [status, currentPuzzle.id]);
 
   const handleMove = (from: Square, to: Square, promotion?: PieceSymbol) => {
-    if (status === 'solved') return false;
+    if (status === 'solved' || isWaitingReply) return false;
 
     const chess = new Chess(fen);
     const expectedUci = currentPuzzle.moves[moveStep];
@@ -115,13 +138,17 @@ export const PuzzlesView: React.FC<PuzzlesViewProps> = ({
       sound.move();
       // Opponent automatic response
       const replyUci = currentPuzzle.moves[nextStep];
-      setTimeout(() => {
+      clearReplyTimer();
+      setIsWaitingReply(true);
+      replyTimerRef.current = window.setTimeout(() => {
+        replyTimerRef.current = null;
         const nextChess = new Chess(chess.fen());
         const reply = nextChess.move({
           from: replyUci.slice(0, 2) as Square,
           to: replyUci.slice(2, 4) as Square,
           promotion: replyUci[4] as PieceSymbol | undefined,
         });
+        setIsWaitingReply(false);
         if (reply) {
           sound.move();
           setFen(nextChess.fen());
@@ -166,10 +193,10 @@ export const PuzzlesView: React.FC<PuzzlesViewProps> = ({
               key={diff}
               type="button"
               onClick={() => setDifficultyFilter(diff)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 difficultyFilter === diff
-                  ? 'bg-[#146EE6] text-white'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
+                  ? 'bg-[#1976E8] text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               {diff}
@@ -183,7 +210,7 @@ export const PuzzlesView: React.FC<PuzzlesViewProps> = ({
         <div className="xl:col-span-7 flex flex-col items-center">
           <div className="w-full max-w-[540px] space-y-3">
             {/* Top Status Strip matching Screenshot 4 */}
-            <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm">
+            <div className="flex items-center justify-between px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs text-sm">
               <span className="font-semibold text-slate-700 dark:text-slate-200">
                 {currentPuzzle.difficulty}
               </span>
@@ -199,8 +226,9 @@ export const PuzzlesView: React.FC<PuzzlesViewProps> = ({
 
             <ChessBoard
               fen={fen}
-              orientation="w"
-              interactive={status !== 'solved'}
+              orientation={puzzleSideToMove}
+              allowedColor={puzzleSideToMove}
+              interactive={status !== 'solved' && !isWaitingReply}
               onMove={handleMove}
               lastMove={lastMove}
               highlightSquares={
@@ -218,16 +246,16 @@ export const PuzzlesView: React.FC<PuzzlesViewProps> = ({
         </div>
 
         {/* Right Info & Controls Panel */}
-        <div className="xl:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5">
+        <div className="xl:col-span-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs p-6 space-y-5">
           <div className="space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-4">
-            <p className="text-xs font-semibold text-[#146EE6]">
+            <p className="text-xs font-semibold text-[#1976E8]">
               {currentPuzzle.theme} · Daraja {currentPuzzle.rating}
             </p>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">
               {currentPuzzle.title}
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300">
-              Oqlar yuradi va ustunlikka erishadi.
+              {puzzleSideToMove === 'w' ? 'Oqlar' : 'Qoralar'} yuradi va ustunlikka erishadi.
             </p>
           </div>
 
@@ -272,7 +300,7 @@ export const PuzzlesView: React.FC<PuzzlesViewProps> = ({
             <button
               type="button"
               onClick={() => loadPuzzle(puzzleIndex)}
-              className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold transition-all active:scale-[0.98] cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               <span>Boshidan</span>
@@ -281,7 +309,7 @@ export const PuzzlesView: React.FC<PuzzlesViewProps> = ({
             <button
               type="button"
               onClick={() => setShowHint((v) => !v)}
-              className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold transition-all active:scale-[0.98] cursor-pointer"
             >
               <Lightbulb className="w-4 h-4 text-amber-500" />
               <span>Yordam</span>
@@ -290,7 +318,7 @@ export const PuzzlesView: React.FC<PuzzlesViewProps> = ({
             <button
               type="button"
               onClick={handleNextPuzzle}
-              className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-[#146EE6] hover:bg-[#0F5CC4] text-white text-xs font-bold transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-[#1976E8] hover:bg-[#1460C2] text-white text-xs font-bold transition-all active:scale-[0.98] cursor-pointer"
             >
               <span>Keyingisi</span>
               <ArrowRight className="w-4 h-4" />
@@ -310,10 +338,10 @@ export const PuzzlesView: React.FC<PuzzlesViewProps> = ({
                     setPuzzleIndex(i);
                     loadPuzzle(i);
                   }}
-                  className={`py-2 rounded-lg text-xs font-mono-tabular font-bold border transition-colors cursor-pointer ${
+                  className={`py-2 rounded-lg text-xs font-mono-tabular font-bold border transition-all cursor-pointer ${
                     i === puzzleIndex % filteredPuzzles.length
-                      ? 'bg-[#13233C] text-white border-[#13233C]'
-                      : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#146EE6]'
+                      ? 'bg-[#12243F] text-white border-[#12243F]'
+                      : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#1976E8]'
                   }`}
                 >
                   {i + 1}

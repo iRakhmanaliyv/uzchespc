@@ -8,6 +8,7 @@ import {
   GraduationCap,
   Play,
   Plus,
+  RotateCcw,
   SkipBack,
   SkipForward,
   X,
@@ -46,9 +47,12 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
 
   useEffect(() => {
     setLessonFen(currentStep.fen);
-    setLessonDone(completedSteps.includes(`${course.id}-${lessonIdx}`));
+    setLessonDone(false);
     setLessonFeedback(null);
-  }, [lessonIdx, currentStep.fen, completedSteps, course.id]);
+  }, [lessonIdx, currentStep.fen]);
+
+  const isStepCompleted = lessonDone || completedSteps.includes(`${course.id}-${lessonIdx}`);
+  const lessonTurn = useMemo(() => new Chess(lessonFen).turn(), [lessonFen]);
 
   // Analysis & PGN import state
   const [importedAnalyses, setImportedAnalyses] = useState<GameAnalysis[]>([]);
@@ -246,14 +250,15 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
           <div className="xl:col-span-6 flex flex-col items-center">
             <ChessBoard
               fen={lessonFen}
-              interactive={!lessonDone}
+              allowedColor={lessonTurn}
+              interactive={!isStepCompleted}
               onMove={handleLessonMove}
               boardTheme={boardTheme}
               sizeClass="w-full max-w-[520px]"
             />
           </div>
 
-          <div className="xl:col-span-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5">
+          <div className="xl:col-span-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs p-6 space-y-5">
             <div className="flex items-center gap-3.5 border-b border-slate-100 dark:border-slate-800 pb-4">
               {course.thumbnail && (
                 <img
@@ -311,15 +316,32 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
               </div>
             )}
 
-            {lessonFeedback && (
+            {(lessonFeedback || (isStepCompleted && !lessonFeedback)) && (
               <div
-                className={`p-3.5 rounded-xl text-xs font-semibold ${
-                  lessonDone
+                className={`p-3.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-3 ${
+                  isStepCompleted
                     ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800'
                     : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800'
                 }`}
               >
-                {lessonFeedback}
+                <span>
+                  {lessonFeedback ||
+                    `Ushbu dars muvaffaqiyatli yakunlangan (${currentStep.taskMoveSan}).`}
+                </span>
+                {isStepCompleted && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLessonFen(currentStep.fen);
+                      setLessonDone(false);
+                      setLessonFeedback(null);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 shrink-0 transition-all cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Qayta urinish</span>
+                  </button>
+                )}
               </div>
             )}
 
@@ -328,7 +350,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                 type="button"
                 disabled={lessonIdx === 0}
                 onClick={() => setLessonIdx((i) => Math.max(0, i - 1))}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold disabled:opacity-40 transition-all active:scale-[0.98] cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>Oldingi</span>
@@ -337,7 +359,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                 type="button"
                 disabled={lessonIdx >= course.steps.length - 1}
                 onClick={() => setLessonIdx((i) => Math.min(course.steps.length - 1, i + 1))}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1976E8] text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1976E8] hover:bg-[#1460C2] text-white text-xs font-semibold disabled:opacity-40 transition-all active:scale-[0.98] cursor-pointer"
               >
                 <span>Keyingi dars</span>
                 <ChevronRight className="w-4 h-4" />
@@ -399,7 +421,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
           </div>
 
           {/* Right Panel: Game selector + PGN Import + Move notation + Commentary */}
-          <div className="xl:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <div className="xl:col-span-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex flex-wrap gap-2">
                 {allAnalyses.map((a) => (
@@ -461,7 +483,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                   value={pgnInput}
                   onChange={(e) => setPgnInput(e.target.value)}
                   placeholder={'[White "Abdusattorov"]\n[Black "Carlsen"]\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ...'}
-                  className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono-tabular"
+                  className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1976E8] text-xs font-mono-tabular"
                 />
                 {pgnError && (
                   <p className="text-xs font-semibold text-red-600 dark:text-red-400">

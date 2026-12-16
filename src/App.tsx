@@ -407,8 +407,8 @@ export default function App() {
       />
 
       <div className="flex-1 flex flex-col min-w-0 pb-20 lg:pb-0">
-        {/* Clean 3-Zone Top Bar */}
-        <header className="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-5 sm:px-8 py-3.5 flex items-center justify-between gap-8">
+        {/* Clean Top Bar (mobile utility controls hidden on lg+ where Sidebar renders them) */}
+        <header className="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-5 sm:px-8 py-3.5 flex items-center justify-between gap-6">
           <div className="flex items-center gap-4 min-w-0">
             <div className="lg:hidden">
               <BrandLogo variant={darkMode ? 'light' : 'dark'} compact />
@@ -418,20 +418,14 @@ export default function App() {
             </span>
           </div>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+          {/* Tablet-only quick nav for tabs not in mobile bottom bar */}
+          <nav className="hidden md:flex lg:hidden items-center gap-5 text-sm font-medium text-slate-600 dark:text-slate-300">
             <button
               type="button"
               onClick={() => setActiveTab('bots')}
               className="hover:text-[#1976E8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               AI Botlar
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('puzzles')}
-              className="hover:text-[#1976E8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Boshqotirma
             </button>
             <button
               type="button"
@@ -447,13 +441,6 @@ export default function App() {
             >
               Mentorlar
             </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('library')}
-              className="hover:text-[#1976E8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Kutubxona
-            </button>
           </nav>
 
           <div className="flex items-center gap-2.5 shrink-0">
@@ -467,10 +454,10 @@ export default function App() {
                     setShowInstallModal(true);
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-[#1976E8] text-xs font-semibold text-slate-800 dark:text-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-[#1976E8] text-xs font-semibold text-slate-800 dark:text-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5 text-[#1976E8]" />
-                <span className="hidden sm:inline">PC ilovani yuklash</span>
+                <span className="hidden sm:inline">PC ilova</span>
                 <span className="sm:hidden">Oʻrnatish</span>
               </button>
             )}
@@ -479,7 +466,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setShowProfileModal(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#1976E8] text-xs font-semibold text-slate-800 dark:text-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#1976E8] text-xs font-semibold text-slate-800 dark:text-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <UserIcon className="w-3.5 h-3.5 text-[#1976E8]" />
                 <span className="hidden sm:inline">
@@ -490,26 +477,28 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setShowAuthModal(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#1976E8] text-xs font-semibold text-slate-800 dark:text-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#1976E8] text-xs font-semibold text-slate-800 dark:text-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <LogIn className="w-3.5 h-3.5 text-[#1976E8]" />
                 <span>Kirish</span>
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={() => setActiveTab('play')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1976E8] hover:bg-[#1460C2] text-white text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Swords className="w-3.5 h-3.5" />
-              <span>Yangi oʻyin</span>
-            </button>
+            {activeTab !== 'play' && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('play')}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1976E8] hover:bg-[#1460C2] text-white text-xs font-bold transition-all duration-150 active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Swords className="w-3.5 h-3.5" />
+                <span>Yangi oʻyin</span>
+              </button>
+            )}
           </div>
         </header>
 
         {/* Main Workspace Container */}
-        <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-8 py-6 sm:py-8">
+        <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-8 py-6">
           {activeTab === 'home' && (
             <HomeView
               stats={stats}
@@ -541,6 +530,8 @@ export default function App() {
               onClearInitialRoomCode={handleClearInitialRoomCode}
               requestedMode={requestedPlayMode}
               onClearRequestedMode={handleClearRequestedMode}
+              muted={muted}
+              onToggleMute={handleToggleMute}
               onBotGameResult={handleBotGameResult}
               onOnlineGameFinished={handleOnlineGameFinished}
               onOpenBots={() => setActiveTab('bots')}

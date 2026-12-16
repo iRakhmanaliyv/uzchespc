@@ -103,6 +103,8 @@ export const ClockView: React.FC = () => {
   // PC Spacebar shortcut to switch clock turn
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.code === 'Space') {
         e.preventDefault();
         if (!activeSide) {
@@ -156,10 +158,10 @@ export const ClockView: React.FC = () => {
           <button
             type="button"
             onClick={() => setMirrorTop((m) => !m)}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
               mirrorTop
-                ? 'bg-[#13233C] text-white border-[#13233C]'
-                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                ? 'bg-[#12243F] text-white border-[#12243F]'
+                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#1976E8]'
             }`}
           >
             <FlipVertical2 className="w-4 h-4" />
@@ -169,7 +171,7 @@ export const ClockView: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowSettings((s) => !s)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-[#146EE6] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-[#1976E8] transition-all cursor-pointer"
           >
             <Settings2 className="w-4 h-4" />
             <span>Vaqt ({selectedControl.label})</span>
@@ -178,17 +180,17 @@ export const ClockView: React.FC = () => {
       </div>
 
       {showSettings && (
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+        <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs p-5 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             {TIME_CONTROLS.map((tc) => (
               <button
                 key={tc.id}
                 type="button"
                 onClick={() => applyPreset(tc)}
-                className={`px-4 py-2 rounded-xl text-xs font-mono-tabular font-bold transition-colors cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs font-mono-tabular font-bold transition-all active:scale-[0.98] cursor-pointer ${
                   selectedControl.id === tc.id
-                    ? 'bg-[#146EE6] text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200'
+                    ? 'bg-[#1976E8] text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
                 {tc.label} ({tc.category})
@@ -207,7 +209,7 @@ export const ClockView: React.FC = () => {
                 max={180}
                 value={customMin}
                 onChange={(e) => setCustomMin(Number(e.target.value))}
-                className="w-24 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono-tabular"
+                className="w-24 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-[#1976E8] text-sm font-mono-tabular"
               />
             </div>
             <div>
@@ -220,12 +222,12 @@ export const ClockView: React.FC = () => {
                 max={60}
                 value={customInc}
                 onChange={(e) => setCustomInc(Number(e.target.value))}
-                className="w-24 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono-tabular"
+                className="w-24 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-[#1976E8] text-sm font-mono-tabular"
               />
             </div>
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-[#13233C] text-white text-xs font-semibold hover:bg-[#1E3558] transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-[#12243F] text-white text-xs font-semibold hover:bg-[#1E3558] transition-all active:scale-[0.98] cursor-pointer"
             >
               Qoʻllash
             </button>
@@ -243,7 +245,7 @@ export const ClockView: React.FC = () => {
             topMs === 0
               ? 'bg-red-600 text-white'
               : activeSide === 'top'
-              ? 'bg-[#146EE6] text-white'
+              ? 'bg-[#1976E8] text-white'
               : 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
           }`}
         >
@@ -259,7 +261,7 @@ export const ClockView: React.FC = () => {
 
         {/* Center Control Floating Bar */}
         <div className="relative z-10 h-0 flex items-center justify-center">
-          <div className="flex items-center gap-3 px-4 py-2 rounded-full bg-[#111827] text-white shadow-xl border border-white/15">
+          <div className="flex items-center gap-3 px-4 py-2 rounded-full bg-[#12243F] text-white shadow-xl border border-white/15">
             <button
               type="button"
               onClick={() => {
@@ -267,7 +269,7 @@ export const ClockView: React.FC = () => {
                 else setIsPaused((p) => !p);
               }}
               aria-label={isPaused ? 'Boshlash' : 'Pauza'}
-              className="w-10 h-10 rounded-full bg-white text-[#111827] flex items-center justify-center hover:bg-slate-100 transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-full bg-white text-[#12243F] flex items-center justify-center hover:bg-slate-100 transition-colors cursor-pointer"
             >
               {isPaused ? <Play className="w-4 h-4 fill-current ml-0.5" /> : <Pause className="w-4 h-4 fill-current" />}
             </button>
@@ -290,7 +292,7 @@ export const ClockView: React.FC = () => {
             bottomMs === 0
               ? 'bg-red-600 text-white'
               : activeSide === 'bottom' || !activeSide
-              ? 'bg-[#146EE6] text-white'
+              ? 'bg-[#1976E8] text-white'
               : 'bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white'
           }`}
         >

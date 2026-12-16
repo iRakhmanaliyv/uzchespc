@@ -4,11 +4,7 @@ import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import './index.css';
 
-registerSW({
-  immediate: true,
-  onNeedRefresh() {},
-  onOfflineReady() {},
-});
+registerSW({ immediate: true });
 
 createRoot(document.getElementById('root')!).render(
   <ErrorBoundary>

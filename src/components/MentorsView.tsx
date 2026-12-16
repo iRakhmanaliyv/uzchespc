@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Calendar, CheckCircle2, Search, X } from 'lucide-react';
 import { MENTORS } from '../data/uzchessData';
 import { Mentor, MentorBooking } from '../types/chess';
@@ -8,6 +8,8 @@ interface MentorsViewProps {
   bookings: MentorBooking[];
   onBookMentor: (booking: Omit<MentorBooking, 'id' | 'createdAt'>) => void;
 }
+
+const getDefaultBookingDate = (): string => new Date().toISOString().slice(0, 10);
 
 export const MentorsView: React.FC<MentorsViewProps> = ({
   initialMentorId,
@@ -20,11 +22,26 @@ export const MentorsView: React.FC<MentorsViewProps> = ({
     () => MENTORS.find((m) => m.id === initialMentorId) || null
   );
 
-  const [selectedSlot, setSelectedSlot] = useState<string>('');
-  const [selectedDate, setSelectedDate] = useState<string>('2026-12-16');
+  const [selectedSlot, setSelectedSlot] = useState<string>(() => {
+    const m = MENTORS.find((item) => item.id === initialMentorId);
+    return m?.availableSlots[0] || '16:00';
+  });
+  const [selectedDate, setSelectedDate] = useState<string>(getDefaultBookingDate);
   const [studentName, setStudentName] = useState<string>('');
   const [phone, setPhone] = useState<string>('+998 ');
   const [bookingConfirmed, setBookingConfirmed] = useState<boolean>(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!initialMentorId) return;
+    const m = MENTORS.find((item) => item.id === initialMentorId);
+    if (m) {
+      setActiveMentor(m);
+      setSelectedSlot(m.availableSlots[0] || '16:00');
+      setBookingConfirmed(false);
+      setFormError(null);
+    }
+  }, [initialMentorId]);
 
   const filteredMentors = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -45,18 +62,33 @@ export const MentorsView: React.FC<MentorsViewProps> = ({
     setActiveMentor(m);
     setSelectedSlot(m.availableSlots[0] || '16:00');
     setBookingConfirmed(false);
+    setFormError(null);
   };
 
   const handleConfirmBooking = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeMentor || !studentName.trim()) return;
+    if (!activeMentor) return;
+    const trimmedName = studentName.trim();
+    const trimmedPhone = phone.trim();
+    const slot = selectedSlot || activeMentor.availableSlots[0] || '16:00';
+
+    if (trimmedName.length < 2) {
+      setFormError('Iltimos, toʻliq ismingizni kiriting.');
+      return;
+    }
+    if (trimmedPhone.length < 7) {
+      setFormError('Iltimos, bogʻlanish uchun telefon raqamingizni toʻgʻri kiriting.');
+      return;
+    }
+
+    setFormError(null);
     onBookMentor({
       mentorId: activeMentor.id,
       mentorName: activeMentor.name,
       date: selectedDate,
-      timeSlot: selectedSlot,
-      studentName: studentName.trim(),
-      phone: phone.trim(),
+      timeSlot: slot,
+      studentName: trimmedName,
+      phone: trimmedPhone,
     });
     setBookingConfirmed(true);
   };
@@ -81,7 +113,7 @@ export const MentorsView: React.FC<MentorsViewProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Mentor qidirish..."
-              className="pl-9 pr-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#146EE6]"
+              className="pl-9 pr-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1976E8]"
             />
           </div>
 
@@ -97,10 +129,10 @@ export const MentorsView: React.FC<MentorsViewProps> = ({
                 key={opt.id}
                 type="button"
                 onClick={() => setSortBy(opt.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   sortBy === opt.id
-                    ? 'bg-[#146EE6] text-white'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'bg-[#1976E8] text-white'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {opt.label}
@@ -112,9 +144,9 @@ export const MentorsView: React.FC<MentorsViewProps> = ({
 
       {/* Saved Bookings Banner if user booked any */}
       {bookings.length > 0 && (
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+        <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs p-5">
           <h2 className="text-sm font-bold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-[#146EE6]" />
+            <Calendar className="w-4 h-4 text-[#1976E8]" />
             <span>Mening band qilingan darslarim ({bookings.length})</span>
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -141,7 +173,7 @@ export const MentorsView: React.FC<MentorsViewProps> = ({
         {filteredMentors.map((mentor) => (
           <div
             key={mentor.id}
-            className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex items-center justify-between gap-4 hover:border-[#146EE6] transition-colors"
+            className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs p-5 flex items-center justify-between gap-4 hover:border-[#1976E8] transition-all"
           >
             <div className="flex items-center gap-4 min-w-0">
               {mentor.image ? (
@@ -174,13 +206,13 @@ export const MentorsView: React.FC<MentorsViewProps> = ({
             </div>
 
             <div className="flex flex-col items-end gap-2 shrink-0">
-              <span className="text-sm font-bold text-[#146EE6] font-mono-tabular whitespace-nowrap">
+              <span className="text-sm font-bold text-[#1976E8] font-mono-tabular whitespace-nowrap">
                 {mentor.priceUzs.toLocaleString('uz-UZ')} UZS
               </span>
               <button
                 type="button"
                 onClick={() => openMentorModal(mentor)}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-[#146EE6] text-slate-800 hover:text-white dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#146EE6] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-[#1976E8] text-slate-800 hover:text-white dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-[#1976E8] text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap"
               >
                 Darsga yozilish
               </button>
@@ -191,8 +223,8 @@ export const MentorsView: React.FC<MentorsViewProps> = ({
 
       {/* Mentor Booking Modal */}
       {activeMentor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-[2px] p-4">
+          <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                 {activeMentor.name} bilan dars
@@ -231,14 +263,14 @@ export const MentorsView: React.FC<MentorsViewProps> = ({
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                     {activeMentor.bio}
                   </p>
-                  <p className="text-xs font-bold text-[#146EE6] font-mono-tabular">
+                  <p className="text-xs font-bold text-[#1976E8] font-mono-tabular">
                     1 soatlik dars narxi: {activeMentor.priceUzs.toLocaleString('uz-UZ')} UZS
                   </p>
                 </div>
               </div>
 
               {bookingConfirmed ? (
-                <div className="p-5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-center space-y-2">
+                <div className="p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-center space-y-2">
                   <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
                   <p className="text-sm font-bold text-emerald-800 dark:text-emerald-200">
                     Soʻrovingiz muvaffaqiyatli saqlandi!
@@ -249,7 +281,7 @@ export const MentorsView: React.FC<MentorsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveMentor(null)}
-                    className="mt-3 px-5 py-2 rounded-xl bg-[#146EE6] text-white text-xs font-semibold cursor-pointer"
+                    className="mt-3 px-5 py-2 rounded-xl bg-[#1976E8] hover:bg-[#1460C2] text-white text-xs font-semibold transition-all cursor-pointer"
                   >
                     Tayyor
                   </button>
@@ -264,9 +296,10 @@ export const MentorsView: React.FC<MentorsViewProps> = ({
                       <input
                         type="date"
                         value={selectedDate}
+                        min={getDefaultBookingDate()}
                         onChange={(e) => setSelectedDate(e.target.value)}
                         required
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                        className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-[#1976E8] text-sm"
                       />
                     </div>
                     <div>
@@ -279,10 +312,10 @@ export const MentorsView: React.FC<MentorsViewProps> = ({
                             key={slot}
                             type="button"
                             onClick={() => setSelectedSlot(slot)}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-mono-tabular font-semibold border cursor-pointer ${
+                            className={`px-3 py-1.5 rounded-lg text-xs font-mono-tabular font-semibold border transition-all cursor-pointer ${
                               selectedSlot === slot
-                                ? 'bg-[#146EE6] text-white border-[#146EE6]'
-                                : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                                ? 'bg-[#1976E8] text-white border-[#1976E8]'
+                                : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#1976E8]'
                             }`}
                           >
                             {slot}
@@ -302,7 +335,7 @@ export const MentorsView: React.FC<MentorsViewProps> = ({
                       onChange={(e) => setStudentName(e.target.value)}
                       placeholder="Masalan: Jasur Karimov"
                       required
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1976E8] text-sm"
                     />
                   </div>
 
@@ -315,13 +348,19 @@ export const MentorsView: React.FC<MentorsViewProps> = ({
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       required
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono-tabular"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1976E8] text-sm font-mono-tabular"
                     />
                   </div>
 
+                  {formError && (
+                    <p className="text-xs font-semibold text-red-600 dark:text-red-400">
+                      {formError}
+                    </p>
+                  )}
+
                   <button
                     type="submit"
-                    className="w-full py-3 px-5 rounded-xl bg-[#146EE6] hover:bg-[#0F5CC4] text-white text-sm font-bold transition-colors cursor-pointer"
+                    className="w-full py-3 px-5 rounded-xl bg-[#1976E8] hover:bg-[#1460C2] text-white text-sm font-bold transition-all active:scale-[0.98] cursor-pointer"
                   >
                     Darsni tasdiqlash
                   </button>

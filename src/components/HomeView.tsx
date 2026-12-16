@@ -2,7 +2,6 @@ import React from 'react';
 import {
   Award,
   BookOpen,
-  ChevronRight,
   Clock,
   Cpu,
   Globe,
@@ -39,9 +38,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
     stats.gamesPlayed > 0 ? Math.round((stats.gamesWon / stats.gamesPlayed) * 100) : 0;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Featured Active Course Hero Card */}
-      <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
+      <section className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-xs">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div className="flex flex-col sm:flex-row sm:items-center gap-5">
@@ -79,7 +78,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('courses')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1976E8] hover:bg-[#1460C2] text-white text-sm font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1976E8] hover:bg-[#1460C2] text-white text-sm font-semibold transition-all duration-150 active:scale-[0.98] cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   <span>Darsni davom ettirish</span>
@@ -87,18 +86,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <button
                   type="button"
                   onClick={onOpenOnlineArena}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#12243F] hover:bg-[#1A3358] text-white text-sm font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#12243F] hover:bg-[#1A3358] text-white text-sm font-semibold transition-all duration-150 active:scale-[0.98] cursor-pointer"
                 >
                   <Globe className="w-4 h-4" />
                   <span>Onlayn 1v1</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('play')}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-sm font-semibold transition-colors cursor-pointer"
-                >
-                  <Swords className="w-4 h-4" />
-                  <span>Partiya boshlash</span>
                 </button>
               </div>
             </div>
@@ -257,7 +248,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
 
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
-            {MENTORS.slice(0, 4).map((m) => (
+            {MENTORS.slice(0, 5).map((m) => (
               <button
                 key={m.id}
                 type="button"
@@ -295,25 +286,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </button>
             ))}
           </div>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('clock')}
-            className="mt-5 w-full flex items-center justify-between p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors text-left cursor-pointer"
-          >
-            <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-[#12243F] text-amber-400 flex items-center justify-center shrink-0">
-                <Clock className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-slate-900 dark:text-white">Shaxmat soati</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Jonli oʻyinlar uchun qulay va chiroyli soat
-                </p>
-              </div>
-            </div>
-            <ChevronRight className="w-4 h-4 text-slate-400" />
-          </button>
         </section>
 
         {/* Right: Tahlillar & Yangiliklar */}

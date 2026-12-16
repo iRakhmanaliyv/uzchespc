@@ -20,9 +20,9 @@ export const InstallModal: React.FC<InstallModalProps> = ({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
-        <div className="bg-[#13233C] px-6 py-5 flex items-center justify-between">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-[2px] p-4">
+      <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+        <div className="bg-[#12243F] px-6 py-5 flex items-center justify-between">
           <BrandLogo variant="light" compact />
           <button
             type="button"
@@ -58,7 +58,7 @@ export const InstallModal: React.FC<InstallModalProps> = ({
                 const ok = await onTriggerNativeInstall();
                 if (ok) onClose();
               }}
-              className="w-full flex items-center justify-center gap-2.5 rounded-xl bg-[#146EE6] hover:bg-[#0F5CC4] text-white font-semibold py-3 px-5 transition-colors cursor-pointer"
+              className="w-full flex items-center justify-center gap-2.5 rounded-xl bg-[#1976E8] hover:bg-[#1460C2] text-white font-semibold py-3 px-5 transition-all active:scale-[0.98] cursor-pointer"
             >
               <Download className="w-4 h-4" />
               Hoziroq PC ga oʻrnatish
@@ -66,7 +66,7 @@ export const InstallModal: React.FC<InstallModalProps> = ({
           ) : (
             <div className="space-y-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-4 text-sm text-slate-700 dark:text-slate-200">
               <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
-                <Monitor className="w-4 h-4 text-[#146EE6]" />
+                <Monitor className="w-4 h-4 text-[#1976E8]" />
                 <span>Chrome / Edge orqali oʻrnatish:</span>
               </div>
               <ol className="list-decimal list-inside space-y-1.5 text-slate-600 dark:text-slate-300">

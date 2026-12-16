@@ -10,7 +10,9 @@ interface BotsViewProps {
 }
 
 export const BotsView: React.FC<BotsViewProps> = ({ selectedBotId, onStartGameWithBot }) => {
-  const [category, setCategory] = useState<'masters' | 'club'>('masters');
+  const [category, setCategory] = useState<'masters' | 'club'>(
+    () => BOTS.find((b) => b.id === selectedBotId)?.category || 'masters'
+  );
   const [focusedBotId, setFocusedBotId] = useState<string>(selectedBotId || BOTS[0].id);
   const [sideChoice, setSideChoice] = useState<'w' | 'b' | 'random'>('w');
 
@@ -48,10 +50,10 @@ export const BotsView: React.FC<BotsViewProps> = ({ selectedBotId, onStartGameWi
               setCategory('masters');
               setFocusedBotId(BOTS.find((b) => b.category === 'masters')!.id);
             }}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               category === 'masters'
-                ? 'bg-[#146EE6] text-white'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
+                ? 'bg-[#1976E8] text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             UzChess Cup Masters
@@ -62,10 +64,10 @@ export const BotsView: React.FC<BotsViewProps> = ({ selectedBotId, onStartGameWi
               setCategory('club');
               setFocusedBotId(BOTS.find((b) => b.category === 'club')!.id);
             }}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               category === 'club'
-                ? 'bg-[#146EE6] text-white'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
+                ? 'bg-[#1976E8] text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             Klub botlari (850–1850)
@@ -76,7 +78,7 @@ export const BotsView: React.FC<BotsViewProps> = ({ selectedBotId, onStartGameWi
       {/* 2-Column Showcase + Grid matching Screenshot 3 */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Bot Roster Grid (3x3 for Masters) */}
-        <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6">
+        <div className="lg:col-span-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs p-6">
           <h2 className="text-sm font-bold text-slate-700 dark:text-slate-200 mb-4">
             {category === 'masters'
               ? "UzChess Cup Masters o'yinchilari"
@@ -91,9 +93,9 @@ export const BotsView: React.FC<BotsViewProps> = ({ selectedBotId, onStartGameWi
                   key={bot.id}
                   type="button"
                   onClick={() => setFocusedBotId(bot.id)}
-                  className={`group rounded-2xl p-3 text-left border-2 transition-all cursor-pointer ${
+                  className={`group rounded-2xl p-3 text-left border-2 transition-all active:scale-[0.98] cursor-pointer ${
                     isSelected
-                      ? 'border-[#146EE6] bg-blue-50/40 dark:bg-blue-950/30 shadow-xs'
+                      ? 'border-[#1976E8] bg-blue-50/40 dark:bg-blue-950/30 shadow-xs'
                       : 'border-slate-100 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30'
                   }`}
                 >
@@ -132,7 +134,7 @@ export const BotsView: React.FC<BotsViewProps> = ({ selectedBotId, onStartGameWi
         </div>
 
         {/* Right: Featured Selected Bot Card + Start Game CTA */}
-        <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 flex flex-col items-center text-center space-y-5 sticky top-6">
+        <div className="lg:col-span-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs p-6 sm:p-8 flex flex-col items-center text-center space-y-5 sticky top-6">
           <div className="w-32 h-32 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs">
             {focusedBot.image ? (
               <img
@@ -182,10 +184,10 @@ export const BotsView: React.FC<BotsViewProps> = ({ selectedBotId, onStartGameWi
                   key={side.id}
                   type="button"
                   onClick={() => setSideChoice(side.id)}
-                  className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                  className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                     sideChoice === side.id
-                      ? 'bg-[#13233C] text-white border-[#13233C]'
-                      : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                      ? 'bg-[#12243F] text-white border-[#12243F]'
+                      : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#1976E8]'
                   }`}
                 >
                   {side.label}
@@ -197,7 +199,7 @@ export const BotsView: React.FC<BotsViewProps> = ({ selectedBotId, onStartGameWi
           <button
             type="button"
             onClick={handleStart}
-            className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-[#146EE6] hover:bg-[#0F5CC4] text-white text-sm font-bold transition-colors shadow-sm cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-[#1976E8] hover:bg-[#1460C2] text-white text-sm font-bold transition-all active:scale-[0.98] shadow-sm cursor-pointer"
           >
             <Swords className="w-4 h-4" />
             <span>Oʻyinni boshlash</span>
